@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FJORD ASTROLABE — Arctic Star-Bearing Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Fullscreen 2D Canvas Stage -->
+    <canvas id="gameCanvas" aria-label="Fjord Astrolabe Game Canvas"></canvas>
+
+    <!-- Top HUD -->
+    <header id="hud-top" class="hud-panel hidden" aria-live="polite">
+      <div class="hud-group hud-brand">
+        <div class="brand-emblem" aria-hidden="true">✦</div>
+        <div>
+          <h1 class="hud-title">FJORD ASTROLABE</h1>
+          <span id="hud-level" class="hud-badge">LEVEL 1 • TUTORIAL</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-metrics">
+        <div class="metric-card" id="timer-card">
+          <span class="metric-label">BEFORE DAWN</span>
+          <span id="hud-timer" class="metric-value">03:00</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">RING PROGRESS</span>
+          <span id="hud-progress" class="metric-value">0 / 3</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">TRIANGULATION</span>
+          <span id="hud-triangulation" class="metric-value">0 / 1 STARS</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-level2-controls">
+        <button id="btn-switch-astrolabe" class="hud-pill hidden" type="button" title="Switch Active Astrolabe (Tab)">
+          <span class="pill-label">RIG</span>
+          <span id="hud-astrolabe" class="pill-value">LEFT</span>
+          <kbd>Tab</kbd>
+        </button>
+
+        <button id="btn-toggle-friction" class="hud-pill friction-high hidden" type="button" title="Switch Friction Mode (F)">
+          <span class="pill-label">FRICTION</span>
+          <span id="hud-friction" class="pill-value">HIGH</span>
+          <kbd>F</kbd>
+        </button>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-restart-hud" class="action-btn" type="button" title="Restart Level (R)">
+          <span>↻ Restart</span>
+          <kbd>R</kbd>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Warning & Status Banner -->
+    <div id="hud-banner-wrap" class="hidden">
+      <div id="hud-status-banner" class="status-banner info" role="status">
+        Select Ring 1, 2, or 3 and align its notch with the glowing star marker.
+      </div>
+      <div id="hud-warning-banner" class="warning-banner hidden" role="alert">
+        ⚠ ICEBERG BLOCKING LANE — Switch astrolabe with Tab or wait for the channel to clear!
+      </div>
+    </div>
+
+    <!-- Bottom Controls HUD -->
+    <footer id="hud-bottom" class="hud-panel hidden">
+      <div class="ring-selector-group" role="group" aria-label="Ring Selection">
+        <span class="control-caption">ACTIVE RING:</span>
+        <button class="ring-btn active" data-ring="0" type="button">
+          <kbd>1</kbd>
+          <span>Ring 1 (Outer)</span>
+          <span class="ring-state-dot"></span>
+        </button>
+        <button class="ring-btn" data-ring="1" type="button">
+          <kbd>2</kbd>
+          <span>Ring 2 (Mid)</span>
+          <span class="ring-state-dot"></span>
+        </button>
+        <button class="ring-btn" data-ring="2" type="button">
+          <kbd>3</kbd>
+          <span>Ring 3 (Inner)</span>
+          <span class="ring-state-dot"></span>
+        </button>
+      </div>
+
+      <div class="rotate-controls" role="group" aria-label="Ring Rotation">
+        <button id="btn-rotate-ccw" class="rotate-btn" type="button" title="Rotate Counterclockwise (Arrow Left)">
+          <kbd>←</kbd>
+          <span>↺ Rotate CCW</span>
+        </button>
+        <div class="angle-readout" id="hud-angle-readout">
+          <span class="angle-label">BEARING</span>
+          <span id="hud-angle-value">000°</span>
+        </div>
+        <button id="btn-rotate-cw" class="rotate-btn" type="button" title="Rotate Clockwise (Arrow Right)">
+          <span>Rotate CW ↻</span>
+          <kbd>→</kbd>
+        </button>
+      </div>
+
+      <div class="hud-hints" id="hud-hints">
+        <span>Click rings or press <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> • <kbd>←</kbd><kbd>→</kbd> Rotate</span>
+      </div>
+    </footer>
+
+    <!-- OVERLAY: Start Screen -->
+    <section id="screen-start" class="overlay-screen active" aria-labelledby="start-title">
+      <div class="modal-card start-card">
+        <div class="modal-eyebrow">ARCTIC CELESTIAL NAVIGATION PUZZLE</div>
+        <h2 id="start-title" class="modal-title glow-title">FJORD ASTROLABE</h2>
+        <p class="modal-desc">
+          Operate glacier-floe astrolabe rigs across frozen Arctic channels. Align the three altitude rings on each rig to triangulate star bearings before dawn breaks—and brave drifting icebergs and zero-friction momentum in the dual fjord!
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-chip">
+            <span class="chip-icon">◎</span>
+            <span>3 Concentric Altitude Rings</span>
+          </div>
+          <div class="feature-chip">
+            <span class="chip-icon">✦</span>
+            <span>Star Bearing Triangulation</span>
+          </div>
+          <div class="feature-chip">
+            <span class="chip-icon">❄</span>
+            <span>Icebergs &amp; Friction Modes</span>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-play" class="primary-btn" type="button">Play Game</button>
+          <button id="btn-open-tutorial" class="secondary-btn" type="button">How to Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERLAY: Tutorial Screen -->
+    <section id="screen-tutorial" class="overlay-screen" aria-labelledby="tutorial-title">
+      <div class="modal-card tutorial-card">
+        <div class="modal-eyebrow">EXPEDITION BRIEFING</div>
+        <h2 id="tutorial-title" class="modal-title">How to Operate the Astrolabe</h2>
+
+        <div class="tutorial-steps">
+          <div class="tut-step">
+            <div class="tut-num">1</div>
+            <div>
+              <h3>Select an Altitude Ring</h3>
+              <p>Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> (or click directly on any ring) to select the Outer, Middle, or Inner ring.</p>
+            </div>
+          </div>
+
+          <div class="tut-step">
+            <div class="tut-num">2</div>
+            <div>
+              <h3>Align with Target Star Bearings</h3>
+              <p>Hold <kbd>←</kbd> or <kbd>→</kbd> (or use the on-screen rotation buttons) to line up each ring's glowing notch with its matching star marker. Aligned rings lock automatically!</p>
+            </div>
+          </div>
+
+          <div class="tut-step">
+            <div class="tut-num">3</div>
+            <div>
+              <h3>Level 2: Dual Rigs, Icebergs &amp; Friction</h3>
+              <p>Press <kbd>Tab</kbd> to switch between Left and Right rigs, and <kbd>F</kbd> to toggle between <strong>High Friction</strong> (instant stop) and <strong>Zero Friction</strong> (gliding momentum). Watch out for calving icebergs temporarily blocking lanes!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-start-level1" class="primary-btn" type="button">Begin Level 1 (Tutorial)</button>
+          <button id="btn-back-start" class="secondary-btn" type="button">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERLAY: Level 1 Complete -->
+    <section id="screen-level-complete" class="overlay-screen" aria-labelledby="l1-complete-title">
+      <div class="modal-card">
+        <div class="modal-eyebrow success-text">TRIANGULATION COMPLETE</div>
+        <h2 id="l1-complete-title" class="modal-title">Level 1 Cleared!</h2>
+        <p class="modal-desc">
+          The polar star bearings locked cleanly across the single channel. Ahead lies the split fjord, where dual astrolabes, shifting friction chambers, and drifting icebergs await.
+        </p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">TIME REMAINING</span>
+            <span id="l1-time-left" class="stat-value">02:15</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">RINGS ALIGNED</span>
+            <span class="stat-value">3 / 3</span>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-next-level" class="primary-btn" type="button">Next Level →</button>
+          <button id="btn-replay-l1" class="secondary-btn" type="button">Replay Level 1</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERLAY: Victory Screen -->
+    <section id="screen-victory" class="overlay-screen" aria-labelledby="victory-title">
+      <div class="modal-card victory-card">
+        <div class="modal-eyebrow success-text">ALL STAR BEARINGS TRIANGULATED</div>
+        <h2 id="victory-title" class="modal-title glow-title">Fjord Navigation Restored!</h2>
+        <p class="modal-desc">
+          Both glacier-floe astrolabes are locked onto the constellations before dawn. Your Arctic expedition charts a safe passage through the frozen channels!
+        </p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">LEVEL 2 TIME LEFT</span>
+            <span id="victory-time-left" class="stat-value">00:45</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TOTAL RINGS LOCKED</span>
+            <span class="stat-value">6 / 6</span>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-victory-restart" class="primary-btn" type="button">Play Again</button>
+          <button id="btn-victory-l2" class="secondary-btn" type="button">Replay Level 2</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERLAY: Game Over Screen -->
+    <section id="screen-gameover" class="overlay-screen" aria-labelledby="gameover-title">
+      <div class="modal-card gameover-card">
+        <div class="modal-eyebrow danger-text">DAWN HAS BROKEN</div>
+        <h2 id="gameover-title" class="modal-title">Countdown Expired</h2>
+        <p id="gameover-reason" class="modal-desc">
+          The polar stars faded into the morning light before all bearings could be triangulated. Reset the rig and try again!
+        </p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">LEVEL REACHED</span>
+            <span id="gameover-level" class="stat-value">LEVEL 2</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">RINGS LOCKED</span>
+            <span id="gameover-progress" class="stat-value">4 / 6</span>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-retry-level" class="primary-btn" type="button">Restart Level (R)</button>
+          <button id="btn-gameover-home" class="secondary-btn" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

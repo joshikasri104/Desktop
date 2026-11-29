@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FJORD ASTROLABE — Arctic Star-Bearing Puzzle</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <div id="game-shell">
     <!-- Fullscreen 2D Canvas Stage -->
@@ -45,7 +47,8 @@
           <kbd>Tab</kbd>
         </button>
 
-        <button id="btn-toggle-friction" class="hud-pill friction-high hidden" type="button" title="Switch Friction Mode (F)">
+        <button id="btn-toggle-friction" class="hud-pill friction-high hidden" type="button"
+          title="Switch Friction Mode (F)">
           <span class="pill-label">FRICTION</span>
           <span id="hud-friction" class="pill-value">HIGH</span>
           <kbd>F</kbd>
@@ -120,7 +123,9 @@
         <div class="modal-eyebrow">ARCTIC CELESTIAL NAVIGATION PUZZLE</div>
         <h2 id="start-title" class="modal-title glow-title">FJORD ASTROLABE</h2>
         <p class="modal-desc">
-          Operate glacier-floe astrolabe rigs across frozen Arctic channels. Align the three altitude rings on each rig to triangulate star bearings before dawn breaks—and brave drifting icebergs and zero-friction momentum in the dual fjord!
+          Operate glacier-floe astrolabe rigs across frozen Arctic channels. Align the three altitude rings on each rig
+          to triangulate star bearings before dawn breaks—and brave drifting icebergs and zero-friction momentum in the
+          dual fjord!
         </p>
 
         <div class="feature-grid">
@@ -156,7 +161,8 @@
             <div class="tut-num">1</div>
             <div>
               <h3>Select an Altitude Ring</h3>
-              <p>Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> (or click directly on any ring) to select the Outer, Middle, or Inner ring.</p>
+              <p>Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> (or click directly on any ring) to select the Outer,
+                Middle, or Inner ring.</p>
             </div>
           </div>
 
@@ -164,7 +170,8 @@
             <div class="tut-num">2</div>
             <div>
               <h3>Align with Target Star Bearings</h3>
-              <p>Hold <kbd>←</kbd> or <kbd>→</kbd> (or use the on-screen rotation buttons) to line up each ring's glowing notch with its matching star marker. Aligned rings lock automatically!</p>
+              <p>Hold <kbd>←</kbd> or <kbd>→</kbd> (or use the on-screen rotation buttons) to line up each ring's
+                glowing notch with its matching star marker. Aligned rings lock automatically!</p>
             </div>
           </div>
 
@@ -172,7 +179,10 @@
             <div class="tut-num">3</div>
             <div>
               <h3>Level 2: Dual Rigs, Icebergs &amp; Friction</h3>
-              <p>Press <kbd>Tab</kbd> to switch between Left and Right rigs, and <kbd>F</kbd> to toggle between <strong>High Friction</strong> (instant stop) and <strong>Zero Friction</strong> (gliding momentum). Watch out for calving icebergs temporarily blocking lanes!</p>
+              <p>Press <kbd>Tab</kbd> to switch between Left and Right rigs, and <kbd>F</kbd> to toggle between
+                <strong>High Friction</strong> (instant stop) and <strong>Zero Friction</strong> (gliding momentum).
+                Watch out for calving icebergs temporarily blocking lanes!
+              </p>
             </div>
           </div>
         </div>
@@ -190,7 +200,8 @@
         <div class="modal-eyebrow success-text">TRIANGULATION COMPLETE</div>
         <h2 id="l1-complete-title" class="modal-title">Level 1 Cleared!</h2>
         <p class="modal-desc">
-          The polar star bearings locked cleanly across the single channel. Ahead lies the split fjord, where dual astrolabes, shifting friction chambers, and drifting icebergs await.
+          The polar star bearings locked cleanly across the single channel. Ahead lies the split fjord, where dual
+          astrolabes, shifting friction chambers, and drifting icebergs await.
         </p>
 
         <div class="stats-row">
@@ -217,7 +228,8 @@
         <div class="modal-eyebrow success-text">ALL STAR BEARINGS TRIANGULATED</div>
         <h2 id="victory-title" class="modal-title glow-title">Fjord Navigation Restored!</h2>
         <p class="modal-desc">
-          Both glacier-floe astrolabes are locked onto the constellations before dawn. Your Arctic expedition charts a safe passage through the frozen channels!
+          Both glacier-floe astrolabes are locked onto the constellations before dawn. Your Arctic expedition charts a
+          safe passage through the frozen channels!
         </p>
 
         <div class="stats-row">
@@ -244,7 +256,8 @@
         <div class="modal-eyebrow danger-text">DAWN HAS BROKEN</div>
         <h2 id="gameover-title" class="modal-title">Countdown Expired</h2>
         <p id="gameover-reason" class="modal-desc">
-          The polar stars faded into the morning light before all bearings could be triangulated. Reset the rig and try again!
+          The polar stars faded into the morning light before all bearings could be triangulated. Reset the rig and try
+          again!
         </p>
 
         <div class="stats-row">
@@ -268,4 +281,5 @@
 
   <script src="script.js"></script>
 </body>
+
 </html>

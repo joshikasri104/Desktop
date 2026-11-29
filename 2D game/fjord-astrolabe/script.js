@@ -68,7 +68,7 @@
         }
       }
       if (this.ctx && this.ctx.state === "suspended") {
-        this.ctx.resume().catch(() => {});
+        this.ctx.resume().catch(() => { });
       }
       return this.ctx;
     }
@@ -1063,8 +1063,8 @@
     ctx.strokeStyle = astro.triangulated
       ? "rgba(52, 211, 153, 0.85)"
       : isActiveRig
-      ? "rgba(103, 232, 249, 0.55)"
-      : "rgba(103, 232, 249, 0.22)";
+        ? "rgba(103, 232, 249, 0.55)"
+        : "rgba(103, 232, 249, 0.22)";
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -1151,8 +1151,8 @@
       ctx.strokeStyle = ring.locked
         ? "#34d399"
         : isSelected
-        ? "#a5f3fc"
-        : "rgba(103, 232, 249, 0.35)";
+          ? "#a5f3fc"
+          : "rgba(103, 232, 249, 0.35)";
       ctx.lineWidth = isSelected ? 2.3 : 1.2;
       ctx.stroke();
 
@@ -1276,15 +1276,15 @@
       ctx.fillStyle = astro.blocked
         ? "#fda4af"
         : isActiveRig
-        ? "#67e8f9"
-        : "rgba(186, 230, 253, 0.7)";
+          ? "#67e8f9"
+          : "rgba(186, 230, 253, 0.7)";
       const tag = astro.blocked
         ? `${astro.label} • BLOCKED`
         : astro.triangulated
-        ? `${astro.label} • TRIANGULATED`
-        : isActiveRig
-        ? `▶ ${astro.label} (ACTIVE)`
-        : astro.label;
+          ? `${astro.label} • TRIANGULATED`
+          : isActiveRig
+            ? `▶ ${astro.label} (ACTIVE)`
+            : astro.label;
       ctx.fillText(tag, x, badgeY);
       ctx.restore();
     }

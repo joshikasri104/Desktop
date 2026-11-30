@@ -1,0 +1,12 @@
+{
+  "name": "coral-pantograph",
+  "version": "1.0.0",
+  "description": "Coral Pantograph — A bioluminescent reef physics puzzle game in HTML5 Canvas and Vanilla JavaScript.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["html5", "canvas", "game", "physics-puzzle", "pantograph"],
+  "license": "MIT"
+}

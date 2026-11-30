@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coral Pantograph — Bioluminescent Reef Physics Puzzle</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-top" aria-label="Game Status">
+      <div class="hud-group hud-left">
+        <button id="btn-levels" class="hud-pill hud-btn-pill" title="Select Level">
+          <span class="pill-dot"></span>
+          <span id="hud-level-label">Lv 1 · Reef Awakening</span>
+        </button>
+        <div class="hud-metric" title="Remaining Time">
+          <span class="metric-label">TIME</span>
+          <span id="hud-timer" class="metric-value mono">01:45</span>
+        </div>
+        <div class="hud-metric" title="Total Score">
+          <span class="metric-label">SCORE</span>
+          <span id="hud-score" class="metric-value mono">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-bar-box" title="Blueprint Completion">
+          <div class="bar-header">
+            <span>TRACE</span>
+            <span id="hud-completion" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="hud-completion-bar" class="progress-fill cyan" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="hud-bar-box" title="Tracing Accuracy">
+          <div class="bar-header">
+            <span>ACCURACY</span>
+            <span id="hud-accuracy" class="mono">100%</span>
+          </div>
+          <div class="progress-track">
+            <div id="hud-accuracy-bar" class="progress-fill emerald" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div id="hud-noise-box" class="hud-bar-box" title="Sentry Noise Detection">
+          <div class="bar-header">
+            <span>NOISE</span>
+            <span id="hud-noise" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="hud-noise-bar" class="progress-fill amber" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="hud-integrity" title="Linkage Integrity">
+          <span class="metric-label">SHELL</span>
+          <div id="hud-integrity-icons" class="integrity-dots">
+            <span class="crystal active"></span>
+            <span class="crystal active"></span>
+            <span class="crystal active"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btn-pause" class="icon-btn" title="Pause / Resume (P)" aria-label="Pause or Resume">⏸</button>
+        <button id="btn-restart" class="icon-btn" title="Restart Level (R)" aria-label="Restart Level">↺</button>
+        <button id="btn-mute" class="icon-btn" title="Mute / Unmute Audio (M)" aria-label="Mute or Unmute">🔊</button>
+        <button id="btn-help" class="icon-btn" title="Controls & Help" aria-label="Help">?</button>
+      </div>
+    </header>
+
+    <!-- Main Single-Screen Canvas Stage -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- Subtle floating beginner/level hint banner -->
+      <div id="hint-toast" class="hint-toast hidden" role="status">
+        <span class="hint-badge">TIP</span>
+        <span id="hint-text"></span>
+      </div>
+
+      <!-- Mobile / Touch D-Pad (shown on coarse pointers or small screens) -->
+      <div id="mobile-controls" class="mobile-controls hidden" aria-label="Touch Controls">
+        <div class="dpad" aria-label="Directional Pad">
+          <button class="dpad-btn up" data-dir="up" aria-label="Move Up">▲</button>
+          <button class="dpad-btn left" data-dir="left" aria-label="Move Left">◀</button>
+          <button class="dpad-btn right" data-dir="right" aria-label="Move Right">▶</button>
+          <button class="dpad-btn down" data-dir="down" aria-label="Move Down">▼</button>
+        </div>
+        <button id="btn-mobile-engrave" class="mobile-engrave-btn" aria-label="Hold to Engrave">
+          <span>HOLD TO<br />ENGRAVE</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom Mechanical Control Deck -->
+    <footer class="hud-bottom" aria-label="Pantograph Controls">
+      <div class="deck-item mode-badge-wrap">
+        <span id="hud-linkage-mode" class="mode-badge">2-Node Linkage</span>
+        <span id="hud-blueprint-count" class="bp-badge">Blueprint 1 / 1</span>
+      </div>
+
+      <div class="deck-item slider-control">
+        <label for="scale-slider">SCALE <span class="key-hint">[Q/E]</span></label>
+        <button id="btn-scale-down" class="step-btn" title="Decrease Scale (Q)">−</button>
+        <input id="scale-slider" type="range" min="3.0" max="4.4" step="0.05" value="3.6" />
+        <button id="btn-scale-up" class="step-btn" title="Increase Scale (E)">+</button>
+        <span id="hud-scale-val" class="mono val-chip">3.60×</span>
+        <span id="hud-scale-target" class="target-chip">Target: 3.60×</span>
+      </div>
+
+      <div id="flex-control-wrap" class="deck-item slider-control disabled">
+        <label for="flex-slider">ELBOW FLEX <span class="key-hint">[Z/X]</span></label>
+        <button id="btn-flex-down" class="step-btn" title="Flex Down (Z)">−</button>
+        <input id="flex-slider" type="range" min="-1.1" max="1.1" step="0.05" value="0" />
+        <button id="btn-flex-up" class="step-btn" title="Flex Up (X)">+</button>
+        <span id="hud-flex-val" class="mono val-chip">0°</span>
+      </div>
+
+      <div class="deck-item">
+        <button id="btn-pen-toggle" class="pen-toggle-btn" title="Toggle Pen Engraving (T or hold Space / Left Click)">
+          <span class="pen-dot"></span>
+          <span id="pen-toggle-label">PEN: UP (Drag / Space)</span>
+        </button>
+      </div>
+
+      <div id="current-indicator" class="deck-item current-chip hidden">
+        <span class="current-arrow" id="current-arrow">➔</span>
+        <span id="current-label">Calm Current</span>
+      </div>
+    </footer>
+
+    <!-- Overlay Screens -->
+    <div id="overlay-backdrop" class="overlay-backdrop">
+      <!-- Title / Start Menu -->
+      <section id="modal-menu" class="modal-card">
+        <div class="modal-eyebrow">BIOLUMINESCENT REEF PHYSICS PUZZLE</div>
+        <h1 class="game-title">Coral Pantograph</h1>
+        <p class="modal-desc">
+          Pilot an ancient atoll-current pantograph network across living reef shelves.
+          Calibrate mechanical linkage scales, trace miniature blueprints onto giant coral walls,
+          evade sweeping calcifying tides, and whisper past sound-sensitive sentries.
+        </p>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <strong>True Mechanical Linkages</strong>
+            <span>2-node &amp; 3-node articulated pantograph rods with live scale collars.</span>
+          </div>
+          <div class="feature-item">
+            <strong>5 Living Reef Shelves</strong>
+            <span>From peaceful coral awakening to the shifting currents of the Living Atoll.</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-menu-start" class="btn-primary">Start Game</button>
+          <button id="btn-menu-levels" class="btn-secondary">Select Level</button>
+          <button id="btn-menu-help" class="btn-ghost">Controls</button>
+        </div>
+      </section>
+
+      <!-- Level Briefing / Ready Modal (Timer paused until clicked) -->
+      <section id="modal-ready" class="modal-card hidden">
+        <div id="ready-eyebrow" class="modal-eyebrow">LEVEL 1 OF 5</div>
+        <h2 id="ready-title" class="modal-title">Reef Awakening</h2>
+        <p id="ready-desc" class="modal-desc"></p>
+        <div id="ready-tags" class="tag-row"></div>
+        <div class="ready-stats">
+          <div><span class="stat-k">Time Limit</span><strong id="ready-time" class="mono">01:45</strong></div>
+          <div><span class="stat-k">Linkage</span><strong id="ready-linkage">2-Node</strong></div>
+          <div><span class="stat-k">Blueprints</span><strong id="ready-blueprints">1</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-ready-start" class="btn-primary">Start Game</button>
+          <button id="btn-ready-levels" class="btn-secondary">Level Select</button>
+        </div>
+      </section>
+
+      <!-- Pause Modal -->
+      <section id="modal-pause" class="modal-card hidden">
+        <div class="modal-eyebrow">SIMULATION PAUSED</div>
+        <h2 class="modal-title">Reef Suspended</h2>
+        <p class="modal-desc">Take a breath beneath the coral canopy. Your timer and currents are frozen.</p>
+        <div class="modal-actions">
+          <button id="btn-pause-resume" class="btn-primary">Resume</button>
+          <button id="btn-pause-restart" class="btn-secondary">Restart Level</button>
+          <button id="btn-pause-levels" class="btn-ghost">Level Select</button>
+        </div>
+      </section>
+
+      <!-- Level Complete Modal -->
+      <section id="modal-win" class="modal-card hidden">
+        <div class="modal-eyebrow">WALL INSCRIPTION COMPLETE</div>
+        <h2 id="win-title" class="modal-title">Reef Illuminated!</h2>
+        <div id="win-stars" class="star-row">★★★</div>
+        <div class="result-grid">
+          <div class="result-cell"><span>Completion</span><strong id="win-completion" class="mono">98%</strong></div>
+          <div class="result-cell"><span>Accuracy</span><strong id="win-accuracy" class="mono">94%</strong></div>
+          <div class="result-cell"><span>Time Left</span><strong id="win-time" class="mono">00:42</strong></div>
+          <div class="result-cell"><span>Level Score</span><strong id="win-score" class="mono">2,450</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-win-next" class="btn-primary">Next Level</button>
+          <button id="btn-win-retry" class="btn-secondary">Replay Level</button>
+        </div>
+      </section>
+
+      <!-- Level Failed Modal -->
+      <section id="modal-lose" class="modal-card hidden">
+        <div class="modal-eyebrow danger">LINKAGE DISRUPTED</div>
+        <h2 id="lose-title" class="modal-title">Tide Barrier Strike</h2>
+        <p id="lose-reason" class="modal-desc"></p>
+        <div class="result-grid compact">
+          <div class="result-cell"><span>Completion</span><strong id="lose-completion" class="mono">45%</strong></div>
+          <div class="result-cell"><span>Accuracy</span><strong id="lose-accuracy" class="mono">82%</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-lose-retry" class="btn-primary">Retry Level</button>
+          <button id="btn-lose-levels" class="btn-secondary">Level Select</button>
+        </div>
+      </section>
+
+      <!-- Final Victory Modal (All 5 Levels Complete) -->
+      <section id="modal-victory" class="modal-card wide hidden">
+        <div class="modal-eyebrow gold">ATOLL RESTORED · CAMPAIGN COMPLETE</div>
+        <h2 class="modal-title">Master of the Living Atoll</h2>
+        <p class="modal-desc">
+          All five ancient coral walls glow once more across the bioluminescent shelves!
+        </p>
+        <div id="victory-levels-list" class="victory-list"></div>
+        <div class="victory-total">
+          <span>GRAND TOTAL SCORE</span>
+          <strong id="victory-total-score" class="mono">0</strong>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-victory-replay" class="btn-primary">Play Again from Level 1</button>
+          <button id="btn-victory-levels" class="btn-secondary">Level Select</button>
+        </div>
+      </section>
+
+      <!-- Level Select Modal -->
+      <section id="modal-levels" class="modal-card wide hidden">
+        <div class="modal-eyebrow">REEF EXPEDITION MAP</div>
+        <h2 class="modal-title">Select Reef Shelf</h2>
+        <div id="level-select-grid" class="level-grid"></div>
+        <div class="modal-actions">
+          <button id="btn-levels-close" class="btn-secondary">Back</button>
+        </div>
+      </section>
+
+      <!-- Help / Controls Modal -->
+      <section id="modal-help" class="modal-card wide hidden">
+        <div class="modal-eyebrow">PANTOGRAPH FIELD MANUAL</div>
+        <h2 class="modal-title">Controls &amp; Mechanics</h2>
+        <div class="help-grid">
+          <div class="help-block">
+            <h3>Desktop &amp; Mouse</h3>
+            <ul>
+              <li><strong>Hover over Slate:</strong> Position miniature stylus without engraving.</li>
+              <li><strong>Left-Click &amp; Drag:</strong> Move stylus and engrave glowing coral path.</li>
+              <li><strong>Mouse Wheel / Q &amp; E:</strong> Adjust pantograph scale ratio.</li>
+              <li><strong>Z &amp; X (or Elbow Slider):</strong> Flex 3-node elbow around obstacles.</li>
+            </ul>
+          </div>
+          <div class="help-block">
+            <h3>Keyboard &amp; Mobile</h3>
+            <ul>
+              <li><strong>WASD / Arrow Keys:</strong> Steer the miniature stylus smoothly.</li>
+              <li><strong>Hold Space (or Pen Toggle T):</strong> Lower engraver tip to carve coral.</li>
+              <li><strong>P / Esc:</strong> Pause · <strong>R:</strong> Restart · <strong>M:</strong> Mute Audio.</li>
+              <li><strong>Mobile Touch:</strong> Drag on slate or use D-pad + Hold to Engrave.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-help-close" class="btn-primary">Got It</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>

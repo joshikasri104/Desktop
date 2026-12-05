@@ -1,9 +1,12 @@
-import { ANCHOR, SLATE_BOUNDS, WALL_BOUNDS } from './levels.js';
+((CP) => {
+  'use strict';
 
-export const LOGICAL_W = 1280;
-export const LOGICAL_H = 720;
+  const { ANCHOR, SLATE_BOUNDS, WALL_BOUNDS } = CP;
 
-export class ReefRenderer {
+  const LOGICAL_W = 1280;
+  const LOGICAL_H = 720;
+
+  class ReefRenderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
@@ -36,6 +39,14 @@ export class ReefRenderer {
       { x: 675, y: 702, h: 78, sway: 0.7, hue: 200 },
       { x: 1230, y: 695, h: 92, sway: 1.7, hue: 170 },
     ];
+
+    this.bgJellies = Array.from({ length: 6 }, (_, i) => ({
+      x: 190 + i * 185,
+      y: 120 + (i % 3) * 165,
+      r: 14 + (i % 3) * 5,
+      speed: 9 + (i % 3) * 4,
+      phase: i * 1.3,
+    }));
   }
 
   buildLevelBackground(level) {
@@ -157,6 +168,89 @@ export class ReefRenderer {
     bctx.fill();
     bctx.stroke();
     bctx.restore();
+
+    // Level-specific environmental architecture
+    this.drawLevelDecor(bctx, level);
+  }
+
+  drawLevelDecor(bctx, level) {
+    const t = level.theme;
+    bctx.save();
+    if (level.id === 1) {
+      // Sunlit branching coral fans & glowing anemones
+      bctx.strokeStyle = 'rgba(56, 232, 255, 0.22)';
+      bctx.lineWidth = 5;
+      bctx.lineCap = 'round';
+      for (const cx of [140, 665, 1245]) {
+        bctx.beginPath();
+        bctx.moveTo(cx, 720);
+        bctx.lineTo(cx, 640);
+        bctx.moveTo(cx, 668);
+        bctx.lineTo(cx - 22, 636);
+        bctx.moveTo(cx, 654);
+        bctx.lineTo(cx + 24, 624);
+        bctx.stroke();
+      }
+    } else if (level.id === 2) {
+      // Calcified tidal gate pylon mounts top & bottom
+      bctx.fillStyle = 'rgba(130, 235, 255, 0.14)';
+      bctx.strokeStyle = 'rgba(46, 242, 168, 0.35)';
+      bctx.lineWidth = 1.5;
+      for (const gx of [472, 615]) {
+        this.roundRect(bctx, gx - 16, 48, 32, 16, 5);
+        bctx.fill();
+        bctx.stroke();
+        this.roundRect(bctx, gx - 16, 656, 32, 16, 5);
+        bctx.fill();
+        bctx.stroke();
+      }
+    } else if (level.id === 3) {
+      // Cavern coral arches framing the maze walkway
+      bctx.strokeStyle = 'rgba(255, 112, 166, 0.2)';
+      bctx.lineWidth = 3;
+      for (const ax of [412, 668]) {
+        bctx.beginPath();
+        bctx.moveTo(ax, 68);
+        bctx.quadraticCurveTo(ax + (ax < 500 ? -24 : 24), 360, ax, 652);
+        bctx.stroke();
+      }
+    } else if (level.id === 4) {
+      // Deep abyssal trench ridges
+      bctx.fillStyle = 'rgba(157, 123, 255, 0.09)';
+      for (let i = 0; i < 6; i++) {
+        const px = 95 + i * 210;
+        bctx.beginPath();
+        bctx.moveTo(px - 36, 720);
+        bctx.lineTo(px, 608 - (i % 2) * 32);
+        bctx.lineTo(px + 36, 720);
+        bctx.closePath();
+        bctx.fill();
+      }
+    } else if (level.id === 5) {
+      // Ancient Coral Palace columns flanking the giant wall
+      bctx.fillStyle = 'rgba(255, 217, 102, 0.08)';
+      bctx.strokeStyle = 'rgba(255, 217, 102, 0.28)';
+      bctx.lineWidth = 1.5;
+      for (const colX of [684, 1228]) {
+        this.roundRect(bctx, colX - 10, 84, 20, 552, 6);
+        bctx.fill();
+        bctx.stroke();
+      }
+      // Corner palace runes on giant wall
+      bctx.strokeStyle = t.coralPrimary;
+      bctx.globalAlpha = 0.28;
+      for (const [rx, ry] of [
+        [WALL_BOUNDS.x + 24, WALL_BOUNDS.y + 24],
+        [WALL_BOUNDS.x + WALL_BOUNDS.w - 24, WALL_BOUNDS.y + 24],
+        [WALL_BOUNDS.x + 24, WALL_BOUNDS.y + WALL_BOUNDS.h - 24],
+        [WALL_BOUNDS.x + WALL_BOUNDS.w - 24, WALL_BOUNDS.y + WALL_BOUNDS.h - 24],
+      ]) {
+        bctx.beginPath();
+        bctx.arc(rx, ry, 10, 0, Math.PI * 2);
+        bctx.stroke();
+      }
+    }
+    bctx.restore();
   }
 
   drawCoralShelf(ctx, baseY, alpha, color, bumpAmp) {
@@ -210,6 +304,16 @@ export class ReefRenderer {
       if (p.y > LOGICAL_H) p.y -= LOGICAL_H;
     }
 
+    for (const j of this.bgJellies) {
+      j.y -= j.speed * dt;
+      j.x += (Math.sin(j.phase + state.elapsed * 0.9) * 8 + cvx * 0.35) * dt;
+      if (j.y < -40) {
+        j.y = LOGICAL_H + 40;
+      }
+      if (j.x < 40) j.x += LOGICAL_W - 80;
+      if (j.x > LOGICAL_W - 40) j.x -= LOGICAL_W - 80;
+    }
+
     // Update tracing sparks
     for (let i = state.sparks.length - 1; i >= 0; i--) {
       const sp = state.sparks[i];
@@ -238,6 +342,11 @@ export class ReefRenderer {
 
     // 2. Animated Underwater Light Rays
     this.drawLightRays(ctx, theme.rayColor, nowSec);
+
+    // 2b. Distant Bioluminescent Jellyfish in Deep Reef (Level 4)
+    if (level.id === 4) {
+      this.drawBackgroundJellies(ctx, nowSec);
+    }
 
     // 3. Swaying Bioluminescent Coral Flora
     this.drawFlora(ctx, nowSec);
@@ -292,6 +401,36 @@ export class ReefRenderer {
       ctx.lineTo(baseX - 40 + 130, LOGICAL_H);
       ctx.closePath();
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  drawBackgroundJellies(ctx, nowSec) {
+    ctx.save();
+    for (const j of this.bgJellies) {
+      const pulse = 1 + Math.sin(nowSec * 2.4 + j.phase) * 0.12;
+      const rx = j.r * pulse;
+      const ry = j.r * 0.72 * (2 - pulse);
+      ctx.fillStyle = 'rgba(157, 123, 255, 0.14)';
+      ctx.strokeStyle = 'rgba(181, 148, 255, 0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(j.x, j.y, rx, ry, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      for (let t = -1; t <= 1; t++) {
+        ctx.beginPath();
+        ctx.moveTo(j.x + t * (rx * 0.45), j.y);
+        ctx.quadraticCurveTo(
+          j.x + t * (rx * 0.55) + Math.sin(nowSec * 3 + j.phase + t) * 6,
+          j.y + j.r * 0.9,
+          j.x + t * (rx * 0.35),
+          j.y + j.r * 1.7
+        );
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -374,6 +513,48 @@ export class ReefRenderer {
     for (const obs of obstacles) {
       if (obs.activeOnBpIdx !== undefined && obs.activeOnBpIdx !== activeBpIdx) continue;
       const pulse = 0.5 + 0.5 * Math.sin(nowSec * 2.5 + obs.x);
+
+      if (obs.kind === 'jellyfish') {
+        // Warning collision boundary aura
+        ctx.fillStyle = `rgba(181, 148, 255, ${0.12 + pulse * 0.08})`;
+        ctx.strokeStyle = 'rgba(255, 133, 179, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y, obs.r + 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Glowing medusa bell dome
+        const grad = ctx.createRadialGradient(obs.x - 5, obs.y - 8, 3, obs.x, obs.y, obs.r);
+        grad.addColorStop(0, '#ffd6ff');
+        grad.addColorStop(0.55, '#b565ff');
+        grad.addColorStop(1, '#4c1d95');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#e5b8ff';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#c084fc';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(obs.x, obs.y + 3, obs.r * 0.88, Math.PI, Math.PI * 2);
+        ctx.quadraticCurveTo(obs.x, obs.y + 8, obs.x - obs.r * 0.88, obs.y + 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Trailing bioluminescent tentacles
+        ctx.strokeStyle = 'rgba(232, 180, 255, 0.82)';
+        ctx.lineWidth = 2;
+        for (let k = -2; k <= 2; k++) {
+          const sway = Math.sin(nowSec * 4.5 + k + obs.y * 0.03) * 5;
+          ctx.beginPath();
+          ctx.moveTo(obs.x + k * 7, obs.y + 4);
+          ctx.quadraticCurveTo(obs.x + k * 8 + sway, obs.y + 15, obs.x + k * 6 - sway * 0.6, obs.y + obs.r - 1);
+          ctx.stroke();
+        }
+        continue;
+      }
 
       // Warning halo
       ctx.fillStyle = `rgba(255, 105, 145, ${0.14 + pulse * 0.08})`;
@@ -482,6 +663,28 @@ export class ReefRenderer {
         }
         ctx.stroke();
         ctx.shadowBlur = 0;
+
+        // Next uncovered target beacon on active blueprint
+        if (isActive) {
+          const nextIdx = bp.covered.findIndex((c) => !c);
+          if (nextIdx >= 0) {
+            const targetPt = pts[nextIdx];
+            const miniPt = bp.miniPoints[nextIdx];
+            const beaconR = 7 + Math.sin(nowSec * 6) * 2.2;
+            ctx.strokeStyle = 'rgba(255, 217, 102, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(targetPt.x, targetPt.y, beaconR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (miniPt) {
+              ctx.fillStyle = 'rgba(255, 217, 102, 0.8)';
+              ctx.beginPath();
+              ctx.arc(miniPt.x, miniPt.y, 3.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
       }
     });
     ctx.restore();
@@ -716,11 +919,21 @@ export class ReefRenderer {
         ctx.stroke();
       } else if (j.type === 'tip') {
         // Giant Wall Output Coral Engraver Tip
+        const activeBp = state.blueprints[state.activeBlueprintIdx];
+        const scaleMatched = activeBp && Math.abs(physics.scale - activeBp.targetScale) <= 0.06;
         const pulse = state.penDown ? 13 + Math.sin(nowSec * 16) * 2 : 9;
         ctx.fillStyle = state.penDown ? 'rgba(46, 242, 168, 0.25)' : 'rgba(56, 232, 255, 0.16)';
         ctx.beginPath();
         ctx.arc(j.x, j.y, pulse, 0, Math.PI * 2);
         ctx.fill();
+
+        if (scaleMatched) {
+          ctx.strokeStyle = 'rgba(46, 242, 168, 0.65)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(j.x, j.y, pulse + 4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         ctx.fillStyle = state.penDown ? '#2ef2a8' : '#ffffff';
         ctx.shadowColor = state.penDown ? '#2ef2a8' : theme.glowColor;
@@ -769,3 +982,10 @@ export class ReefRenderer {
     ctx.restore();
   }
 }
+
+  Object.assign(CP, {
+    LOGICAL_W,
+    LOGICAL_H,
+    ReefRenderer,
+  });
+})(window.CoralPantograph = window.CoralPantograph || {});

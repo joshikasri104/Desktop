@@ -1,10 +1,13 @@
-/**
- * Level definitions, procedural blueprint curves, hazards, and reef themes.
- */
+((CP) => {
+  'use strict';
 
-export const ANCHOR = { x: 68, y: 360 };
-export const SLATE_BOUNDS = { x: 185, y: 205, w: 190, h: 310 };
-export const WALL_BOUNDS = { x: 700, y: 78, w: 520, h: 564 };
+  /**
+   * Level definitions, procedural blueprint curves, hazards, and reef themes.
+   */
+
+  const ANCHOR = { x: 68, y: 360 };
+  const SLATE_BOUNDS = { x: 185, y: 205, w: 190, h: 310 };
+  const WALL_BOUNDS = { x: 700, y: 78, w: 520, h: 564 };
 
 function samplePolyline(rawPoints, step = 10) {
   if (rawPoints.length < 2) return rawPoints.slice();
@@ -76,11 +79,11 @@ function makeNautilusCrest() {
 
 function makeCoralMandala() {
   const pts = [];
-  // Crisp geometric 6-point coral star + inner hexagon frame
+  // Crisp geometric 6-point coral star
   const spikes = 6;
   for (let i = 0; i <= spikes * 2; i++) {
     const a = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
-    const r = i % 2 === 0 ? 44 : 21;
+    const r = i % 2 === 0 ? 40 : 19;
     pts.push({ x: Math.cos(a) * r * 0.88, y: Math.sin(a) * r * 1.08 });
   }
   return samplePolyline(pts, 4.0);
@@ -153,7 +156,7 @@ function makePalaceHeart() {
   return samplePolyline(pts, 3.8);
 }
 
-export function buildBlueprintRuntime(bpDef) {
+function buildBlueprintRuntime(bpDef) {
   const miniPoints = bpDef.offsets.map((p) => ({
     x: bpDef.center.x + p.x,
     y: bpDef.center.y + p.y,
@@ -178,7 +181,7 @@ export function buildBlueprintRuntime(bpDef) {
   };
 }
 
-export const LEVELS = [
+const LEVELS = [
   {
     id: 1,
     name: 'Reef Awakening',
@@ -305,7 +308,7 @@ export const LEVELS = [
     timeLimit: 110,
     linkageMode: '3-node',
     initialScale: 3.5,
-    initialFlex: -0.6,
+    initialFlex: -0.34,
     noiseEnabled: false,
     currentsEnabled: false,
     hint: 'Use Z/X (or Elbow Flex slider) to bend the 3-node linkage ABOVE or BELOW the central coral barriers!',
@@ -335,8 +338,8 @@ export const LEVELS = [
       { id: 'obs-3-2', x: 595, y: 360, r: 38, label: 'Brain Coral Cluster' },
     ],
     restrictedZones: [
-      { id: 'rz-3-1', x: 455, y: 78, w: 140, h: 66, label: 'Fragile Polyp Shelf' },
-      { id: 'rz-3-2', x: 455, y: 576, w: 140, h: 66, label: 'Fragile Polyp Shelf' },
+      { id: 'rz-3-1', x: 455, y: 72, w: 140, h: 46, label: 'Fragile Polyp Shelf' },
+      { id: 'rz-3-2', x: 455, y: 602, w: 140, h: 46, label: 'Fragile Polyp Shelf' },
     ],
     currents: [],
   },
@@ -346,15 +349,15 @@ export const LEVELS = [
     name: 'Echoes of the Deep',
     subtitle: 'Shifting Currents & Twin Abyssal Sentries',
     description:
-      'Deep underwater currents tug at your linkage while two sentries patrol staggered lanes. Complete both abyssal blueprints at different calibration scales.',
-    tags: ['2 Blueprints', '2 Sentries', 'Shifting Currents', '3-Node Linkage'],
+      'Deep underwater currents tug at your linkage while glowing jellyfish drift and two sentries patrol staggered lanes. Complete both abyssal blueprints at different calibration scales.',
+    tags: ['2 Blueprints', '2 Sentries', 'Moving Jellyfish', 'Shifting Currents'],
     timeLimit: 125,
     linkageMode: '3-node',
     initialScale: 3.55,
-    initialFlex: -0.5,
+    initialFlex: -0.34,
     noiseEnabled: true,
     currentsEnabled: true,
-    hint: 'Counter-steer against shifting ocean currents! Switch Scale from 3.55× (Jellybell) to 4.00× (Trident Crest).',
+    hint: 'Counter-steer against shifting currents, flex past the drifting Medusa, and pause movement when sentries glide close!',
     theme: {
       bgTop: '#070b2b',
       bgMid: '#04061a',
@@ -376,7 +379,7 @@ export const LEVELS = [
       {
         id: 'bp-4-2',
         name: 'Twin Trident Crest',
-        center: { x: 298, y: 405 },
+        center: { x: 286, y: 396 },
         targetScale: 4.0,
         grooveRadius: 23,
         offsets: makeTridentCrest(),
@@ -409,7 +412,22 @@ export const LEVELS = [
         listenRadius: 145,
       },
     ],
-    obstacles: [],
+    obstacles: [
+      {
+        id: 'obs-4-1',
+        kind: 'jellyfish',
+        x: 545,
+        y: 360,
+        baseX: 545,
+        baseY: 360,
+        ampX: 0,
+        ampY: 130,
+        speed: 0.68,
+        phase: 1.0,
+        r: 26,
+        label: 'Abyssal Medusa',
+      },
+    ],
     restrictedZones: [],
     currents: [
       { vx: 22, vy: -14, label: 'NE Drift', duration: 8 },
@@ -429,7 +447,7 @@ export const LEVELS = [
     timeLimit: 155,
     linkageMode: '2-node',
     initialScale: 3.55,
-    initialFlex: -0.58,
+    initialFlex: -0.36,
     noiseEnabled: true,
     currentsEnabled: true,
     hint: 'Blueprints 1 & 2 use 2-Node precision; Blueprint 3 unlocks 3-Node Articulation (Z/X) to arch past the Palace Pillar!',
@@ -464,7 +482,7 @@ export const LEVELS = [
       {
         id: 'bp-5-3',
         name: 'Heart of the Atoll',
-        center: { x: 316, y: 360 },
+        center: { x: 298, y: 360 },
         targetScale: 3.8,
         grooveRadius: 22,
         linkageMode: '3-node',
@@ -521,6 +539,16 @@ export const LEVELS = [
   },
 ];
 
-export function getLevelById(id) {
-  return LEVELS.find((l) => l.id === id) || LEVELS[0];
-}
+function getLevelById(id) {
+    return LEVELS.find((l) => l.id === id) || LEVELS[0];
+  }
+
+  Object.assign(CP, {
+    ANCHOR,
+    SLATE_BOUNDS,
+    WALL_BOUNDS,
+    buildBlueprintRuntime,
+    LEVELS,
+    getLevelById,
+  });
+})(window.CoralPantograph = window.CoralPantograph || {});

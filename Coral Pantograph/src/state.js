@@ -1,10 +1,13 @@
-/**
- * Custom game state and campaign progression persistence.
- */
+((CP) => {
+  'use strict';
 
-const STORAGE_KEY = 'coral_pantograph_save_v1';
+  /**
+   * Custom game state and campaign progression persistence.
+   */
 
-export const PHASES = {
+  const STORAGE_KEY = 'coral_pantograph_save_v1';
+
+  const PHASES = {
   MENU: 'menu',
   READY: 'ready',
   PLAYING: 'playing',
@@ -14,14 +17,14 @@ export const PHASES = {
   VICTORY: 'victory',
 };
 
-export function createInitialProgress() {
+function createInitialProgress() {
   return {
     unlockedLevel: 1,
     completedLevels: {}, // { [levelId]: { score, stars, accuracy, completion, timeLeft } }
   };
 }
 
-export function loadProgress() {
+function loadProgress() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialProgress();
@@ -37,7 +40,7 @@ export function loadProgress() {
   }
 }
 
-export function saveProgress(progress) {
+function saveProgress(progress) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
@@ -45,7 +48,7 @@ export function saveProgress(progress) {
   }
 }
 
-export function createGameState() {
+function createGameState() {
   return {
     phase: PHASES.MENU,
     previousPhaseBeforeHelp: null,
@@ -87,14 +90,14 @@ export function createGameState() {
   };
 }
 
-export function computeStars(accuracy, timeLeft, timeLimit) {
+function computeStars(accuracy, timeLeft, timeLimit) {
   const timeRatio = timeLimit > 0 ? timeLeft / timeLimit : 0;
   if (accuracy >= 88 && timeRatio >= 0.25) return 3;
   if (accuracy >= 74 && timeRatio >= 0.1) return 2;
   return 1;
 }
 
-export function computeLevelScore(completionPct, accuracyPct, timeLeft, integrity) {
+function computeLevelScore(completionPct, accuracyPct, timeLeft, integrity) {
   const base = Math.round(completionPct * 12);
   const accBonus = Math.round(accuracyPct * 10);
   const timeBonus = Math.round(timeLeft * 18);
@@ -102,9 +105,21 @@ export function computeLevelScore(completionPct, accuracyPct, timeLeft, integrit
   return base + accBonus + timeBonus + integrityBonus;
 }
 
-export function getTotalCampaignScore(progress) {
-  return Object.values(progress.completedLevels).reduce(
-    (sum, entry) => sum + (Number(entry?.score) || 0),
-    0
-  );
-}
+function getTotalCampaignScore(progress) {
+    return Object.values(progress.completedLevels).reduce(
+      (sum, entry) => sum + (Number(entry?.score) || 0),
+      0
+    );
+  }
+
+  Object.assign(CP, {
+    PHASES,
+    createInitialProgress,
+    loadProgress,
+    saveProgress,
+    createGameState,
+    computeStars,
+    computeLevelScore,
+    getTotalCampaignScore,
+  });
+})(window.CoralPantograph = window.CoralPantograph || {});

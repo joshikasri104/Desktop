@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Coral Pantograph — Bioluminescent Reef Physics Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/coral-icon.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div id="app" class="app-shell">
     <!-- Top HUD -->
@@ -114,10 +117,10 @@
         <span id="hud-scale-target" class="target-chip">Target: 3.60×</span>
       </div>
 
-      <div id="flex-control-wrap" class="deck-item slider-control disabled">
+      <div id="flex-control-wrap" class="deck-item slider-controls">
         <label for="flex-slider">ELBOW FLEX <span class="key-hint">[Z/X]</span></label>
         <button id="btn-flex-down" class="step-btn" title="Flex Down (Z)">−</button>
-        <input id="flex-slider" type="range" min="-1.1" max="1.1" step="0.05" value="0" />
+        <input id="flex-slider" type="range" min="-0.55" max="0.55" step="0.02" value="0" />
         <button id="btn-flex-up" class="step-btn" title="Flex Up (X)">+</button>
         <span id="hud-flex-val" class="mono val-chip">0°</span>
       </div>
@@ -283,6 +286,15 @@
     </div>
   </div>
 
-  <script type="module" src="src/game.js"></script>
+  <script defer src="src/state.js"></script>
+  <script defer src="src/levels.js"></script>
+  <script defer src="src/physics.js"></script>
+  <script defer src="src/collisions.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/renderer.js"></script>
+  <script defer src="src/controls.js"></script>
+  <script defer src="src/ui.js"></script>
+  <script defer src="src/game.js"></script>
 </body>
+
 </html>

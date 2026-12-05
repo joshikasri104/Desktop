@@ -1,8 +1,11 @@
-/**
- * Consistent 2D collision detection, sentry acoustic sensing, and blueprint tracing accuracy.
- */
+((CP) => {
+  'use strict';
 
-export function distPointToSegment(px, py, ax, ay, bx, by) {
+  /**
+   * Consistent 2D collision detection, sentry acoustic sensing, and blueprint tracing accuracy.
+   */
+
+  function distPointToSegment(px, py, ax, ay, bx, by) {
   const vx = bx - ax;
   const vy = by - ay;
   const wx = px - ax;
@@ -18,7 +21,7 @@ export function distPointToSegment(px, py, ax, ay, bx, by) {
 }
 
 // Liang-Barsky segment vs axis-aligned rectangle intersection
-export function segmentIntersectsRect(ax, ay, bx, by, rx, ry, rw, rh) {
+function segmentIntersectsRect(ax, ay, bx, by, rx, ry, rw, rh) {
   let t0 = 0;
   let t1 = 1;
   const dx = bx - ax;
@@ -48,7 +51,7 @@ export function segmentIntersectsRect(ax, ay, bx, by, rx, ry, rw, rh) {
   return t0 <= t1;
 }
 
-export function checkHazardCollisions(physics, state, activeBpIdx) {
+function checkHazardCollisions(physics, state, activeBpIdx) {
   const rodPad = 5;
 
   // 1. Moving Calcifying Tide Barriers (rect centered at bar.x, bar.y)
@@ -87,20 +90,10 @@ export function checkHazardCollisions(physics, state, activeBpIdx) {
     }
   }
 
-  // 4. Direct collision with Sentry body
-  for (const sen of state.sentries) {
-    for (const rod of physics.hazardRods) {
-      const d = distPointToSegment(sen.x, sen.y, rod.a.x, rod.a.y, rod.b.x, rod.b.y);
-      if (d < sen.radius + rodPad) {
-        return { hit: true, type: 'sentry-body', label: sen.name || 'Reef Sentry' };
-      }
-    }
-  }
-
   return { hit: false, type: null, label: '' };
 }
 
-export function evaluateTracingStep(tip, prevTip, activeBp, penDown, state) {
+function evaluateTracingStep(tip, prevTip, activeBp, penDown, state) {
   if (!activeBp || activeBp.completed) {
     return { inGroove: true, newlyCovered: 0 };
   }
@@ -156,7 +149,7 @@ export function evaluateTracingStep(tip, prevTip, activeBp, penDown, state) {
   return { inGroove, newlyCovered, minDist };
 }
 
-export function updateNoiseLevel(dt, physics, state, inGroove, noiseEnabled) {
+function updateNoiseLevel(dt, physics, state, inGroove, noiseEnabled) {
   if (!noiseEnabled) {
     state.noise = 0;
     return false;
@@ -164,6 +157,7 @@ export function updateNoiseLevel(dt, physics, state, inGroove, noiseEnabled) {
 
   // Measure proximity of pantograph rods & tip to patrolling sentries
   let maxProximityFactor = 0;
+  let coreBrushDetected = false;
   for (const sen of state.sentries) {
     let minRodDist = Infinity;
     for (const rod of physics.hazardRods) {
@@ -174,23 +168,38 @@ export function updateNoiseLevel(dt, physics, state, inGroove, noiseEnabled) {
       const factor = 1 - minRodDist / sen.listenRadius;
       if (factor > maxProximityFactor) maxProximityFactor = factor;
     }
+    if (minRodDist < sen.radius + 10 && physics.speed > 18) {
+      coreBrushDetected = true;
+    }
     sen.alertFactor = minRodDist < sen.listenRadius ? 1 - minRodDist / sen.listenRadius : 0;
   }
 
   // Noise increases with fast movement near sentries or scraping coral off-path
-  const speedExcess = Math.max(0, physics.speed - 52) / 145;
-  let noiseRate = -17; // natural quiet decay
+  const speedExcess = Math.max(0, physics.speed - 48) / 140;
+  let noiseRate = -18; // natural quiet decay
 
-  if (physics.speed > 52) {
-    noiseRate += speedExcess * (14 + maxProximityFactor * 42);
+  if (physics.speed > 48) {
+    noiseRate += speedExcess * (14 + maxProximityFactor * 46);
   }
   if (state.penDown && !inGroove && physics.speed > 12) {
-    noiseRate += 26 + maxProximityFactor * 24;
+    noiseRate += 26 + maxProximityFactor * 26;
   }
   if (maxProximityFactor > 0.65 && physics.speed > 20) {
-    noiseRate += 14 * maxProximityFactor;
+    noiseRate += 16 * maxProximityFactor;
+  }
+  if (coreBrushDetected) {
+    noiseRate += 48;
   }
 
   state.noise = Math.max(0, Math.min(100, state.noise + noiseRate * dt));
   return state.noise >= 100;
 }
+
+  Object.assign(CP, {
+    distPointToSegment,
+    segmentIntersectsRect,
+    checkHazardCollisions,
+    evaluateTracingStep,
+    updateNoiseLevel,
+  });
+})(window.CoralPantograph = window.CoralPantograph || {});

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="reefBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a2e52" />
+      <stop offset="100%" stop-color="#031121" />
+    </linearGradient>
+    <linearGradient id="coralGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38e8ff" />
+      <stop offset="100%" stop-color="#2ef2a8" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#reefBg)" stroke="#38e8ff" stroke-width="2" />
+  <path d="M12 36 L26 16 L38 36 L50 18 L52 36" fill="none" stroke="url(#coralGlow)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="12" cy="36" r="4" fill="#ffd966" stroke="#ffffff" stroke-width="1.5" />
+  <circle cx="26" cy="16" r="3.5" fill="#0c2c4a" stroke="#38e8ff" stroke-width="2" />
+  <circle cx="38" cy="36" r="3.5" fill="#0c2c4a" stroke="#2ef2a8" stroke-width="2" />
+  <circle cx="52" cy="36" r="4" fill="#2ef2a8" />
+</svg>

@@ -1,8 +1,11 @@
-import { ANCHOR, SLATE_BOUNDS } from './levels.js';
+((CP) => {
+  'use strict';
 
-/**
- * Exact 2D inverse kinematics and pantograph linkage solver (2-node and 3-node).
- */
+  const { ANCHOR, SLATE_BOUNDS } = CP;
+
+  /**
+   * Exact 2D inverse kinematics and pantograph linkage solver (2-node and 3-node).
+   */
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
@@ -11,13 +14,13 @@ function clamp(val, min, max) {
 function solveTwoLinkIK(p0, p2, len1, len2, bendDir = -1) {
   const dx = p2.x - p0.x;
   const dy = p2.y - p0.y;
-  let d = Math.hypot(dx, dy);
+  const rawD = Math.hypot(dx, dy);
   const minD = Math.abs(len1 - len2) + 4;
   const maxD = len1 + len2 - 4;
-  d = clamp(d, minD, maxD);
+  const d = clamp(rawD, minD, maxD);
 
-  const ux = d > 1e-5 ? dx / Math.hypot(dx, dy) : 1;
-  const uy = d > 1e-5 ? dy / Math.hypot(dx, dy) : 0;
+  const ux = rawD > 1e-5 ? dx / rawD : 1;
+  const uy = rawD > 1e-5 ? dy / rawD : 0;
 
   const cosA = clamp((len1 * len1 + d * d - len2 * len2) / (2 * len1 * d), -1, 1);
   const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
@@ -32,7 +35,7 @@ function solveTwoLinkIK(p0, p2, len1, len2, bendDir = -1) {
   };
 }
 
-export class PantographPhysics {
+class PantographPhysics {
   constructor() {
     this.anchor = { ...ANCHOR };
     this.stylus = { x: 265, y: 360 };
@@ -82,7 +85,7 @@ export class PantographPhysics {
   }
 
   setElbowFlex(nextFlex) {
-    this.elbowFlex = clamp(Math.round(nextFlex * 20) / 20, -1.05, 1.05);
+    this.elbowFlex = clamp(Math.round(nextFlex * 50) / 50, -0.55, 0.55);
     this.solveLinkage();
   }
 
@@ -91,7 +94,7 @@ export class PantographPhysics {
     this.stylus.y = clamp(this.stylus.y, SLATE_BOUNDS.y + 12, SLATE_BOUNDS.y + SLATE_BOUNDS.h - 12);
 
     // Ensure output tip Q stays within physical reach of the pantograph rods
-    const maxReach = this.mode === '3-node' ? 1230 : 1200;
+    const maxReach = this.mode === '3-node' ? 1160 : 1200;
     const qx = this.anchor.x + this.scale * (this.stylus.x - this.anchor.x);
     const qy = this.anchor.y + this.scale * (this.stylus.y - this.anchor.y);
     const dx = qx - this.anchor.x;
@@ -211,17 +214,19 @@ export class PantographPhysics {
   }
 
   solveThreeNode(O, P, Q, s) {
-    const L1 = 420;
-    const L2 = 420;
-    const L3 = 420;
-
     const dx = Q.x - O.x;
     const dy = Q.y - O.y;
     const d = Math.max(120, Math.hypot(dx, dy));
     const baseAngle = Math.atan2(dy, dx);
 
+    // Telescoping atoll-hydraulic coral segments keep the 3-node arch compact and navigable
+    const segLen = clamp(d * 0.358, 240, 420);
+    const L1 = segLen;
+    const L2 = segLen;
+    const L3 = segLen;
+
     // Clamp flex angle to mechanically valid triangle range
-    const maxReach23 = L2 + L3 - 14;
+    const maxReach23 = L2 + L3 - 8;
     const cosMax = clamp((L1 * L1 + d * d - maxReach23 * maxReach23) / (2 * L1 * d), -1, 1);
     const phiMax = Math.acos(cosMax);
     const phi = clamp(this.elbowFlex, -phiMax, phiMax);
@@ -276,3 +281,6 @@ export class PantographPhysics {
     ];
   }
 }
+
+  CP.PantographPhysics = PantographPhysics;
+})(window.CoralPantograph = window.CoralPantograph || {});

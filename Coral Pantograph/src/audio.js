@@ -1,8 +1,11 @@
-/**
- * Procedural Web Audio synthesizer for underwater ambient music and mechanical SFX.
- */
+((CP) => {
+  'use strict';
 
-export class AudioEngine {
+  /**
+   * Procedural Web Audio synthesizer for underwater ambient music and mechanical SFX.
+   */
+
+  class AudioEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
@@ -214,3 +217,6 @@ export class AudioEngine {
     });
   }
 }
+
+  CP.AudioEngine = AudioEngine;
+})(window.CoralPantograph = window.CoralPantograph || {});

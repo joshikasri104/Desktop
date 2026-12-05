@@ -1,22 +1,25 @@
-import { AudioEngine } from './audio.js';
-import {
-  checkHazardCollisions,
-  evaluateTracingStep,
-  updateNoiseLevel,
-} from './collisions.js';
-import { ControlsManager } from './controls.js';
-import { buildBlueprintRuntime, getLevelById, LEVELS } from './levels.js';
-import { PantographPhysics } from './physics.js';
-import { ReefRenderer } from './renderer.js';
-import {
-  computeLevelScore,
-  computeStars,
-  createGameState,
-  getTotalCampaignScore,
-  PHASES,
-  saveProgress,
-} from './state.js';
-import { GameUI } from './ui.js';
+((CP) => {
+  'use strict';
+
+  const {
+    AudioEngine,
+    checkHazardCollisions,
+    evaluateTracingStep,
+    updateNoiseLevel,
+    ControlsManager,
+    buildBlueprintRuntime,
+    getLevelById,
+    LEVELS,
+    PantographPhysics,
+    ReefRenderer,
+    computeLevelScore,
+    computeStars,
+    createGameState,
+    getTotalCampaignScore,
+    PHASES,
+    saveProgress,
+    GameUI,
+  } = CP;
 
 class CoralPantographGame {
   constructor() {
@@ -69,6 +72,7 @@ class CoralPantographGame {
 
   loadLevel(levelId, targetPhase = PHASES.READY) {
     const level = getLevelById(levelId);
+    this.submodalOpen = false;
     this.state.currentLevelId = level.id;
     this.state.phase = targetPhase;
     this.state.timeLeft = level.timeLimit;
@@ -106,7 +110,11 @@ class CoralPantographGame {
       y: s.baseY,
       alertFactor: 0,
     }));
-    this.state.obstacles = level.obstacles.map((o) => ({ ...o }));
+    this.state.obstacles = level.obstacles.map((o) => ({
+      ...o,
+      baseX: o.baseX ?? o.x,
+      baseY: o.baseY ?? o.y,
+    }));
     this.state.restrictedZones = level.restrictedZones.map((rz) => ({ ...rz }));
     this.state.currentVector = { x: 0, y: 0, label: 'Calm Waters', angle: 0, strength: 0 };
 
@@ -136,6 +144,7 @@ class CoralPantographGame {
   }
 
   restartCurrentLevel() {
+    if (this.state.phase === PHASES.MENU) return;
     this.audio.init();
     this.audio.playClick();
     // Crucial: Restart resets level to READY without automatically starting the timer
@@ -219,17 +228,20 @@ class CoralPantographGame {
   }
 
   setScale(val) {
+    if (this.state.phase !== PHASES.PLAYING && this.state.phase !== PHASES.READY) return;
     this.physics.setScale(val);
     this.audio.playRatchet();
     this.ui.updateHUD(this.state, this.currentLevel, this.physics);
   }
 
   adjustFlex(delta) {
+    if (this.state.phase !== PHASES.PLAYING && this.state.phase !== PHASES.READY) return;
     if (this.physics.mode !== '3-node') return;
     this.setFlex(this.physics.elbowFlex + delta);
   }
 
   setFlex(val) {
+    if (this.state.phase !== PHASES.PLAYING && this.state.phase !== PHASES.READY) return;
     if (this.physics.mode !== '3-node') return;
     this.physics.setElbowFlex(val);
     this.audio.playRatchet();
@@ -274,6 +286,12 @@ class CoralPantographGame {
     }
     for (const sen of this.state.sentries) {
       sen.y = sen.baseY + Math.sin(t * sen.speed + sen.phase) * sen.ampY;
+    }
+    for (const obs of this.state.obstacles) {
+      if (obs.ampX || obs.ampY) {
+        obs.x = obs.baseX + Math.sin(t * (obs.speed || 1) + (obs.phase || 0)) * (obs.ampX || 0);
+        obs.y = obs.baseY + Math.sin(t * (obs.speed || 1) + (obs.phase || 0)) * (obs.ampY || 0);
+      }
     }
   }
 
@@ -437,14 +455,20 @@ class CoralPantographGame {
     // Check if active blueprint just finished
     if (activeBp && activeBp.completed) {
       this.audio.playBlueprintDone();
+      for (let i = 0; i < activeBp.wallPoints.length; i += 4) {
+        this.spawnSparks(activeBp.wallPoints[i], true, '#2ef2a8');
+      }
+      this.state.activeStroke = null;
       const nextIdx = this.state.blueprints.findIndex((b) => !b.completed);
       if (nextIdx === -1) {
         this.triggerWin();
         return;
       }
       this.state.activeBlueprintIdx = nextIdx;
+      this.state.invulnTimer = Math.max(this.state.invulnTimer, 1.25);
       const nextBp = this.state.blueprints[nextIdx];
       if (nextBp.linkageMode && nextBp.linkageMode !== this.physics.mode) {
+        this.physics.setElbowFlex(level.initialFlex || -0.34);
         this.physics.setMode(nextBp.linkageMode);
         this.state.currentHint =
           nextBp.linkageMode === '3-node'
@@ -506,6 +530,18 @@ class CoralPantographGame {
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  new CoralPantographGame();
-});
+  function bootGame() {
+    if (!window.__coralPantographBooted) {
+      window.__coralPantographBooted = true;
+      new CoralPantographGame();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', bootGame);
+  } else {
+    bootGame();
+  }
+
+  CP.CoralPantographGame = CoralPantographGame;
+})(window.CoralPantograph = window.CoralPantograph || {});

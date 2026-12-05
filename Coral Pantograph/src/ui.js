@@ -1,18 +1,20 @@
-import { LEVELS } from './levels.js';
-import { getTotalCampaignScore, PHASES } from './state.js';
+((CP) => {
+  'use strict';
 
-/**
- * DOM HUD updates, overlays, modals, and mechanical control deck UI.
- */
+  const { LEVELS, getTotalCampaignScore, PHASES } = CP;
 
-export function formatTime(seconds) {
+  /**
+   * DOM HUD updates, overlays, modals, and mechanical control deck UI.
+   */
+
+  function formatTime(seconds) {
   const s = Math.max(0, Math.ceil(seconds));
   const mins = Math.floor(s / 60);
   const secs = s % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export class GameUI {
+class GameUI {
   constructor(handlers) {
     this.handlers = handlers;
 
@@ -88,7 +90,14 @@ export class GameUI {
   bindButtons() {
     const on = (id, fn) => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('click', fn);
+      if (el) {
+        el.addEventListener('click', (e) => {
+          fn(e);
+          if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+            document.activeElement.blur();
+          }
+        });
+      }
     };
 
     on('btn-menu-start', () => this.handlers.onStartFromMenu());
@@ -125,12 +134,16 @@ export class GameUI {
     this.els.scaleSlider.addEventListener('input', (e) => {
       this.handlers.onSetScale(parseFloat(e.target.value));
     });
+    this.els.scaleSlider.addEventListener('change', (e) => e.target.blur());
+    this.els.scaleSlider.addEventListener('pointerup', (e) => e.target.blur());
 
-    on('btn-flex-down', () => this.handlers.onAdjustFlex(-0.08));
-    on('btn-flex-up', () => this.handlers.onAdjustFlex(0.08));
+    on('btn-flex-down', () => this.handlers.onAdjustFlex(-0.04));
+    on('btn-flex-up', () => this.handlers.onAdjustFlex(0.04));
     this.els.flexSlider.addEventListener('input', (e) => {
       this.handlers.onSetFlex(parseFloat(e.target.value));
     });
+    this.els.flexSlider.addEventListener('change', (e) => e.target.blur());
+    this.els.flexSlider.addEventListener('pointerup', (e) => e.target.blur());
 
     on('btn-pen-toggle', () => this.handlers.onTogglePen());
   }
@@ -336,3 +349,9 @@ export class GameUI {
     }
   }
 }
+
+  Object.assign(CP, {
+    formatTime,
+    GameUI,
+  });
+})(window.CoralPantograph = window.CoralPantograph || {});

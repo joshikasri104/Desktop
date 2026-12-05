@@ -1,11 +1,13 @@
-import { SLATE_BOUNDS } from './levels.js';
-import { LOGICAL_H, LOGICAL_W } from './renderer.js';
+((CP) => {
+  'use strict';
 
-/**
- * Unified Mouse, Keyboard, and Mobile Touch input manager.
- */
+  const { SLATE_BOUNDS, LOGICAL_W, LOGICAL_H } = CP;
 
-export class ControlsManager {
+  /**
+   * Unified Mouse, Keyboard, and Mobile Touch input manager.
+   */
+
+  class ControlsManager {
   constructor(canvas, callbacks) {
     this.canvas = canvas;
     this.cb = callbacks;
@@ -16,6 +18,7 @@ export class ControlsManager {
     this.pointerTarget = null;
     this.touchMove = { x: 0, y: 0 };
     this.touchEngrave = false;
+    this.sawTouchInput = false;
 
     this.bindEvents();
     this.setupMobileControls();
@@ -59,8 +62,8 @@ export class ControlsManager {
 
       if (code === 'KeyQ' || code === 'BracketLeft') this.cb.onAdjustScale(-0.05);
       if (code === 'KeyE' || code === 'BracketRight') this.cb.onAdjustScale(0.05);
-      if (code === 'KeyZ') this.cb.onAdjustFlex(-0.08);
-      if (code === 'KeyX') this.cb.onAdjustFlex(0.08);
+      if (code === 'KeyZ') this.cb.onAdjustFlex(-0.04);
+      if (code === 'KeyX') this.cb.onAdjustFlex(0.04);
 
       this.keys.add(code);
     });
@@ -78,10 +81,13 @@ export class ControlsManager {
 
     this.canvas.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (e.pointerType === 'touch') {
+        this.sawTouchInput = true;
+      }
       this.cb.onFirstGesture();
       const pt = this.toCanvasCoords(e.clientX, e.clientY);
-      this.pointerDown = true;
       if (this.isNearSlate(pt)) {
+        this.pointerDown = true;
         this.pointerActive = true;
         this.pointerTarget = pt;
       }
@@ -121,7 +127,7 @@ export class ControlsManager {
         e.preventDefault();
         const dir = e.deltaY < 0 ? 1 : -1;
         if (e.shiftKey) {
-          this.cb.onAdjustFlex(dir * 0.08);
+          this.cb.onAdjustFlex(dir * 0.04);
         } else {
           this.cb.onAdjustScale(dir * 0.05);
         }
@@ -136,12 +142,22 @@ export class ControlsManager {
     const dpadBtns = document.querySelectorAll('.dpad-btn');
 
     const updateVisibility = () => {
-      const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+      const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
       const isNarrow = window.innerWidth <= 900;
-      mobileWrap.classList.toggle('hidden', !(isTouch || isNarrow));
+      mobileWrap.classList.toggle('hidden', !(coarse || isNarrow || this.sawTouchInput));
     };
     updateVisibility();
     window.addEventListener('resize', updateVisibility);
+    window.addEventListener(
+      'touchstart',
+      () => {
+        if (!this.sawTouchInput) {
+          this.sawTouchInput = true;
+          updateVisibility();
+        }
+      },
+      { passive: true }
+    );
 
     const activeDirs = new Set();
     const syncDpad = () => {
@@ -220,3 +236,6 @@ export class ControlsManager {
     };
   }
 }
+
+  CP.ControlsManager = ControlsManager;
+})(window.CoralPantograph = window.CoralPantograph || {});

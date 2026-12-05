@@ -852,6 +852,30 @@ body {
   line-height: 1.55;
 }
 
+@media (max-width: 1200px), (max-height: 760px) {
+  .hud-top,
+  .hud-bottom {
+    padding: 6px 10px;
+    gap: 7px;
+  }
+  .hud-group {
+    gap: 7px;
+  }
+  .hud-bar-box {
+    min-width: 96px;
+    padding: 3px 7px;
+  }
+  .slider-control {
+    padding: 3px 8px;
+  }
+  .slider-control input[type='range'] {
+    width: 78px;
+  }
+  .stage-wrap {
+    padding: 4px;
+  }
+}
+
 @media (max-width: 900px) {
   .hud-top {
     padding: 6px 8px;
@@ -868,7 +892,7 @@ body {
     display: none;
   }
   .slider-control input[type='range'] {
-    width: 70px;
+    width: 68px;
   }
   .feature-grid,
   .help-grid {
@@ -881,7 +905,31 @@ body {
   .bp-badge {
     display: none;
   }
+  .hud-pill {
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+  .metric-value {
+    font-size: 0.88rem;
+  }
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
+  }
   .modal-card {
     padding: 16px;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 920px) {
+  .dpad {
+    grid-template-columns: repeat(3, 34px);
+    grid-template-rows: repeat(3, 34px);
+  }
+  .mobile-engrave-btn {
+    width: 64px;
+    height: 64px;
+    font-size: 0.64rem;
   }
 }

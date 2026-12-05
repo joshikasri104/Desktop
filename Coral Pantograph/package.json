@@ -7,6 +7,12 @@
     "start": "node server.js",
     "dev": "node server.js"
   },
-  "keywords": ["html5", "canvas", "game", "physics-puzzle", "pantograph"],
+  "keywords": [
+    "html5",
+    "canvas",
+    "game",
+    "physics-puzzle",
+    "pantograph"
+  ],
   "license": "MIT"
 }
